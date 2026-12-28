@@ -9,16 +9,13 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
     groups:
-      dev-dependencies:
-        dependency-type: "development"
+      minor-and-patch:
         update-types:
           - "minor"
           - "patch"
-      production-dependencies:
-        dependency-type: "production"
-        update-types:
-          - "minor"
-          - "patch"
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: "npm"
     directory: "/example-project"
@@ -29,16 +26,13 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
     groups:
-      dev-dependencies:
-        dependency-type: "development"
+      minor-and-patch:
         update-types:
           - "minor"
           - "patch"
-      production-dependencies:
-        dependency-type: "production"
-        update-types:
-          - "minor"
-          - "patch"
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -48,9 +42,10 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     groups:
-      github-actions:
-        patterns:
-          - "*"
+      minor-and-patch:
         update-types:
           - "minor"
           - "patch"
+      security:
+        applies-to: security-updates
+        patterns: ["*"]

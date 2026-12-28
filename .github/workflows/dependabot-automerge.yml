@@ -1,0 +1,33 @@
+# Auto-merges Dependabot minor/patch and security updates once the branch's required
+# status checks pass. Other majors are left for review. Requires "Allow auto-merge"
+# and at least one required status check on the base branch; without a
+# required check, auto-merge would merge immediately.
+# Managed from jjeff/repo-upkeep (templates/dependabot-automerge.yml).
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      # Grouped PRs: decide by group name. fetch-metadata reports update-type
+      # as null for security groups and has misreported minor/patch groups as
+      # major; the group itself is defined in dependabot.yml. Security groups
+      # merge even with a major inside: CI is the gate.
+      # Single-package PRs: patch and minor only.
+      - if: >-
+          contains(fromJSON('["minor-and-patch","npm-minor-patch","security","npm-security"]'), steps.meta.outputs.dependency-group)
+          || (steps.meta.outputs.dependency-group == ''
+              && contains(fromJSON('["version-update:semver-patch","version-update:semver-minor"]'), steps.meta.outputs.update-type))
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
